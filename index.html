@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&family=Raleway:wght@400;600;700;800&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -25,16 +25,20 @@
       --rose-muted: #8c3b4e;
       --champagne: #e8cfc7;
       --text-soft: #6b4c53;
+      --display-font: "Cormorant Garamond", Georgia, serif;
+      --heading-font: "Montserrat", system-ui, -apple-system, sans-serif;
+      --bg-photo: none;
+      --photo-opacity: 0;
     }
 
     body {
       min-height: 100dvh;
       background:
-        radial-gradient(circle at 18% 20%, rgba(232, 207, 199, 0.75), transparent 48%),
+        radial-gradient(circle at 18% 20%, rgba(232, 207, 199, 0.78), transparent 48%),
         radial-gradient(circle at 82% 80%, rgba(140, 59, 78, 0.14), transparent 52%),
         linear-gradient(160deg, var(--bg-cream) 0%, var(--bg-blush) 100%);
       color: var(--burgundy-dark);
-      font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+      font-family: var(--heading-font);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -47,14 +51,42 @@
       position: relative;
     }
 
-    /* Yumuşak arka plan hareleri */
+    /* İleride eklenecek arka plan fotoğrafı katmanı */
+    .bg-photo-layer {
+      position: fixed;
+      inset: 0;
+      background-image: var(--bg-photo);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: var(--photo-opacity);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Fotoğraf eklendiğinde yazıların net okunması için yumuşak örtü */
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        165deg,
+        rgba(250, 246, 242, 0.72),
+        rgba(243, 228, 222, 0.78)
+      );
+      opacity: var(--photo-opacity);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .petal-glow {
       position: fixed;
       border-radius: 50%;
       filter: blur(75px);
       pointer-events: none;
-      z-index: 0;
-      opacity: 0.55;
+      z-index: 1;
+      opacity: 0.5;
       animation: drift 12s ease-in-out infinite alternate;
     }
 
@@ -69,40 +101,138 @@
     .glow-2 {
       width: 340px;
       height: 340px;
-      background: rgba(140, 59, 78, 0.25);
+      background: rgba(140, 59, 78, 0.24);
       bottom: -90px;
       right: -80px;
       animation-delay: -5s;
     }
 
-    /* Ses aç/kapat butonu */
-    .sound-btn {
+    /* Sağ üst ayarlar çarkı ve paneli */
+    .settings-wrap {
       position: fixed;
       top: 18px;
       right: 18px;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(110, 43, 58, 0.2);
-      color: var(--burgundy-main);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      backdrop-filter: blur(8px);
-      cursor: pointer;
-      transition: all 0.2s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
     }
 
-    .sound-btn:hover {
-      background: rgba(255, 255, 255, 0.95);
+    .gear-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(110, 43, 58, 0.22);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(10px);
+      color: var(--burgundy-main);
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(74, 25, 36, 0.08);
+      transition: transform 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .gear-btn:hover {
+      background: rgba(255, 255, 255, 0.96);
       border-color: var(--burgundy-main);
+      transform: rotate(35deg);
+    }
+
+    .settings-panel {
+      margin-top: 10px;
+      width: 248px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(250, 246, 242, 0.94);
+      border: 1px solid rgba(110, 43, 58, 0.18);
+      box-shadow: 0 16px 36px rgba(74, 25, 36, 0.14);
+      backdrop-filter: blur(14px);
+      text-align: left;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .settings-panel.open {
+      display: flex;
+    }
+
+    .panel-title {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      padding: 2px 4px;
+    }
+
+    .font-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .font-option {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(110, 43, 58, 0.14);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--burgundy-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .font-option:hover {
+      background: rgba(255, 255, 255, 0.98);
+      border-color: rgba(110, 43, 58, 0.35);
+    }
+
+    .font-option.active {
+      background: var(--burgundy-main);
+      color: #ffffff;
+      border-color: var(--burgundy-main);
+    }
+
+    .panel-divider {
+      height: 1px;
+      background: rgba(110, 43, 58, 0.12);
+      margin: 2px 0;
+    }
+
+    .mini-action {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(110, 43, 58, 0.16);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--burgundy-main);
+      font-family: var(--heading-font);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .mini-action:hover {
+      background: rgba(255, 255, 255, 0.98);
     }
 
     .scene {
       position: relative;
-      z-index: 2;
+      z-index: 5;
       max-width: 960px;
       width: 100%;
       display: flex;
@@ -120,13 +250,13 @@
       letter-spacing: 0.28em;
       text-transform: uppercase;
       color: var(--burgundy-main);
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.62);
       border: 1px solid rgba(110, 43, 58, 0.22);
       margin-bottom: 6px;
     }
 
     .line-main {
-      font-family: "Montserrat", sans-serif;
+      font-family: var(--heading-font);
       font-size: clamp(1.75rem, 5.4vw, 4.1rem);
       font-weight: 800;
       letter-spacing: 0.12em;
@@ -149,7 +279,7 @@
     }
 
     .line-name {
-      font-family: "Cormorant Garamond", Georgia, serif;
+      font-family: var(--display-font);
       font-size: clamp(3.4rem, 11vw, 7.8rem);
       font-weight: 700;
       letter-spacing: 0.18em;
@@ -166,12 +296,13 @@
       width: 100%;
       padding: 14px 22px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.65);
       border: 1px solid rgba(110, 43, 58, 0.14);
       backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: var(--heading-font);
       font-size: clamp(0.88rem, 2.2vw, 1.05rem);
       font-weight: 600;
       letter-spacing: 0.06em;
@@ -187,21 +318,12 @@
       transform: translateY(0);
     }
 
-    .hint {
-      margin-top: 10px;
-      font-size: 0.72rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--text-soft);
-      opacity: 0.85;
-    }
-
     .spark {
       position: fixed;
       pointer-events: none;
       transform: translate(-50%, -50%);
       animation: floatSpark 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      z-index: 5;
+      z-index: 10;
     }
 
     @keyframes drift {
@@ -222,10 +344,39 @@
   </style>
 </head>
 <body>
+  <div class="bg-photo-layer"></div>
+  <div class="bg-scrim"></div>
   <div class="petal-glow glow-1"></div>
   <div class="petal-glow glow-2"></div>
 
-  <button id="soundToggle" class="sound-btn" type="button">SES: AÇIK</button>
+  <div id="settingsWrap" class="settings-wrap">
+    <button id="gearBtn" class="gear-btn" type="button" aria-label="Ayarlar">⚙</button>
+    <div id="settingsPanel" class="settings-panel" role="dialog" aria-label="Ayarlar Menüsü">
+      <div class="panel-title">Yazı Tipi</div>
+      <div id="fontOptions" class="font-options">
+        <button class="font-option active" type="button" data-font="editorial">
+          <span>Zarif Editöryal</span>
+          <span>Aa</span>
+        </button>
+        <button class="font-option" type="button" data-font="classic">
+          <span>Klasik Romantik</span>
+          <span>Aa</span>
+        </button>
+        <button class="font-option" type="button" data-font="modern">
+          <span>Modern &amp; Temiz</span>
+          <span>Aa</span>
+        </button>
+        <button class="font-option" type="button" data-font="airy">
+          <span>İnce &amp; Zarif</span>
+          <span>Aa</span>
+        </button>
+      </div>
+
+      <div class="panel-divider"></div>
+      <button id="panelSoundBtn" class="mini-action" type="button">Ses: Açık</button>
+      <button id="panelBgBtn" class="mini-action" type="button">Arka Plan: Sade</button>
+    </div>
+  </div>
 
   <main class="scene">
     <span class="tag">HER ZAMAN</span>
@@ -233,7 +384,6 @@
     <div class="divider"></div>
     <div class="line-name">TUANA</div>
     <div id="messageCard" class="message-card"></div>
-    <p class="hint">EKRANA DOKUN</p>
   </main>
 
   <script>
@@ -241,32 +391,117 @@
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/1-wqBSsdFrG6QPP5cVEsUGhfCaFtfPYIiB6nDZET-My4/export?format=csv";
 
-    // Tablo henüz yüklenmeden veya erişim kapalıysa gösterilecek yedek mesajlar
     let messages = [
       "İYİ Kİ VARSIN",
       "HER ZAMAN SEN",
       "BIKMAK YOK, HEP SEN"
     ];
 
-    // 2. RASTGELE ÇALACAK SES DOSYALARI (index.html ile aynı klasöre yükle)
-    const soundFiles = ["ses1.mp3", "ses2.mp3"];
-    let soundEnabled = true;
-    let currentAudio = null;
-    let lastSoundIndex = -1;
+    // 2. İLERİDE KULLANMAK İÇİN ARKA PLAN FOTOĞRAFI AYARI
+    // İleride GitHub'a "arkaplan.jpg" yüklediğinde veya bir görsel linki koyduğunda burayı güncelle:
+    const DEFAULT_BG_IMAGE = ""; // Örnek: "arkaplan.jpg" veya "https://..."
 
-    const soundToggleBtn = document.getElementById("soundToggle");
+    // 3. GECİKMESİZ ÇALMA İÇİN ÖNCEDEN YÜKLENMİŞ SES HAVUZU
+    const soundFiles = ["ses1.mp3", "ses2.mp3"];
+    const audioPool = [];
+    let soundEnabled = true;
+    let lastSoundIndex = -1;
+    let activePlayer = null;
+
+    // 4. FONT AYARLARI
+    const FONT_PRESETS = {
+      editorial: {
+        display: '"Cormorant Garamond", Georgia, serif',
+        heading: '"Montserrat", system-ui, -apple-system, sans-serif'
+      },
+      classic: {
+        display: '"Playfair Display", Georgia, serif',
+        heading: '"Playfair Display", Georgia, serif'
+      },
+      modern: {
+        display: '"Montserrat", system-ui, -apple-system, sans-serif',
+        heading: '"Montserrat", system-ui, -apple-system, sans-serif'
+      },
+      airy: {
+        display: '"Raleway", system-ui, -apple-system, sans-serif',
+        heading: '"Raleway", system-ui, -apple-system, sans-serif'
+      }
+    };
+
+    const gearBtn = document.getElementById("gearBtn");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const fontButtons = Array.from(document.querySelectorAll(".font-option"));
+    const panelSoundBtn = document.getElementById("panelSoundBtn");
+    const panelBgBtn = document.getElementById("panelBgBtn");
     const messageCard = document.getElementById("messageCard");
+
     let messageIndex = 0;
     let hideTimer = null;
+    let photoModeEnabled = false;
 
-    // CSV satırlarını temizleyip mesaj dizisine çevir
+    function preloadSounds() {
+      audioPool.length = 0;
+      for (const file of soundFiles) {
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = `${file}?v=1`;
+        audio.load();
+        audioPool.push(audio);
+      }
+    }
+
+    function playRandomSound() {
+      if (!soundEnabled || audioPool.length === 0) return;
+
+      let idx = Math.floor(Math.random() * audioPool.length);
+      if (audioPool.length > 1 && idx === lastSoundIndex) {
+        idx = (idx + 1) % audioPool.length;
+      }
+      lastSoundIndex = idx;
+
+      if (activePlayer) {
+        activePlayer.pause();
+        activePlayer.currentTime = 0;
+      }
+
+      const player = audioPool[idx].cloneNode(true);
+      player.currentTime = 0;
+      activePlayer = player;
+      player.play().catch(() => {});
+    }
+
+    function applyFontPreset(presetKey) {
+      const preset = FONT_PRESETS[presetKey] || FONT_PRESETS.editorial;
+      document.documentElement.style.setProperty("--display-font", preset.display);
+      document.documentElement.style.setProperty("--heading-font", preset.heading);
+
+      fontButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.font === presetKey);
+      });
+
+      try {
+        localStorage.setItem("tuana_font_preset", presetKey);
+      } catch (_) {}
+    }
+
+    function applyBackgroundState(usePhoto) {
+      photoModeEnabled = Boolean(usePhoto && DEFAULT_BG_IMAGE);
+      if (photoModeEnabled) {
+        document.documentElement.style.setProperty("--bg-photo", `url("${DEFAULT_BG_IMAGE}")`);
+        document.documentElement.style.setProperty("--photo-opacity", "1");
+        panelBgBtn.textContent = "Arka Plan: Fotoğraf";
+      } else {
+        document.documentElement.style.setProperty("--photo-opacity", "0");
+        panelBgBtn.textContent = "Arka Plan: Sade";
+      }
+    }
+
     function parseCSVFirstColumn(csvText) {
       const lines = csvText.split(/\r?\n/);
       const parsed = [];
       for (let i = 0; i < lines.length; i++) {
         let cell = lines[i].trim();
         if (!cell) continue;
-        // Tırnak içine alınmış CSV hücrelerini temizle
         if (cell.startsWith('"') && cell.includes('",')) {
           cell = cell.slice(1, cell.indexOf('",')).replace(/""/g, '"');
         } else if (cell.startsWith('"') && cell.endsWith('"')) {
@@ -275,7 +510,6 @@
           cell = cell.split(",")[0];
         }
         cell = cell.trim();
-        // İlk satır başlık ("mesaj") ise atla
         if (i === 0 && cell.toLowerCase() === "mesaj") continue;
         if (cell) parsed.push(cell);
       }
@@ -293,29 +527,7 @@
         if (loaded.length > 0) {
           messages = loaded;
         }
-      } catch (err) {
-        // Ağ hatası veya paylaşım kapalıysa yedek mesajlar çalışmaya devam eder
-      }
-    }
-
-    function playRandomSound() {
-      if (!soundEnabled || soundFiles.length === 0) return;
-
-      if (currentAudio) {
-        currentAudio.pause();
-        currentAudio.currentTime = 0;
-      }
-
-      let idx = Math.floor(Math.random() * soundFiles.length);
-      if (soundFiles.length > 1 && idx === lastSoundIndex) {
-        idx = (idx + 1) % soundFiles.length;
-      }
-      lastSoundIndex = idx;
-
-      currentAudio = new Audio(soundFiles[idx]);
-      currentAudio.play().catch(() => {
-        // Ses dosyası henüz yüklenmemişse sessizce geçer
-      });
+      } catch (_) {}
     }
 
     function showNextMessage() {
@@ -352,22 +564,63 @@
       }
     }
 
-    soundToggleBtn.addEventListener("pointerdown", (e) => {
+    gearBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      settingsPanel.classList.toggle("open");
+    });
+
+    settingsPanel.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+    });
+
+    fontButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFontPreset(btn.dataset.font);
+      });
+    });
+
+    panelSoundBtn.addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      soundToggleBtn.textContent = soundEnabled ? "SES: AÇIK" : "SES: KAPALI";
-      if (!soundEnabled && currentAudio) {
-        currentAudio.pause();
+      panelSoundBtn.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+      if (!soundEnabled && activePlayer) {
+        activePlayer.pause();
       }
     });
 
+    panelBgBtn.addEventListener("click", () => {
+      if (!DEFAULT_BG_IMAGE) {
+        messageCard.textContent = "ARKA PLAN FOTOĞRAFI İÇİN KODDAKİ DEFAULT_BG_IMAGE ALANINI DOLDUR";
+        messageCard.classList.add("show");
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => messageCard.classList.remove("show"), 3200);
+        return;
+      }
+      applyBackgroundState(!photoModeEnabled);
+    });
+
     document.addEventListener("pointerdown", (e) => {
-      if (e.target === soundToggleBtn) return;
+      if (settingsPanel.classList.contains("open")) {
+        settingsPanel.classList.remove("open");
+        return;
+      }
       spawnSparks(e.clientX, e.clientY);
       showNextMessage();
       playRandomSound();
     });
 
+    // Başlangıç durumlarını yükle
+    try {
+      const savedFont = localStorage.getItem("tuana_font_preset");
+      if (savedFont && FONT_PRESETS[savedFont]) {
+        applyFontPreset(savedFont);
+      }
+    } catch (_) {}
+
+    if (DEFAULT_BG_IMAGE) {
+      applyBackgroundState(true);
+    }
+
+    preloadSounds();
     loadMessagesFromSheet();
   </script>
 </body>
